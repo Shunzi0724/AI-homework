@@ -1,0 +1,177 @@
+{
+  "version": "2.0",
+  "frozen_date": "2026-12-04",
+  "owner": "成员A",
+  "num_classes": 15,
+  "img_size": 224,
+  "channels": 3,
+  "data_source": "iNatAg-mini（单一来源，每类取 200 张实拍图）",
+  "note": "本文件为 H1 契约冻结物。key 一经冻结不得修改；data/train|val|test 下的子目录名必须与本表 key 严格一致。classes 顺序即训练时的类别索引 id，三者不得重排。",
+  "verify_note": "scientific_name 用于在 AgML 中筛选 iNatAg 物种。首次使用时须在 AgML 里逐个核对物种名拼写与实际可用样本数（目标每类 >= 200 张），核对结果回填 data_status。",
+  "classes": [
+    {
+      "id": 0,
+      "key": "rice",
+      "cn_name": "水稻",
+      "family": "禾本科 Poaceae",
+      "scientific_name": "Oryza sativa L.",
+      "model_role": "单子叶头号模式作物，基因组约 430 Mb，功能基因组学标杆",
+      "data_status": "高"
+    },
+    {
+      "id": 1,
+      "key": "corn",
+      "cn_name": "玉米",
+      "family": "禾本科 Poaceae",
+      "scientific_name": "Zea mays L.",
+      "model_role": "经典遗传学模式材料，McClintock 在此发现转座子",
+      "data_status": "高"
+    },
+    {
+      "id": 2,
+      "key": "wheat",
+      "cn_name": "小麦",
+      "family": "禾本科 Poaceae",
+      "scientific_name": "Triticum aestivum L.",
+      "model_role": "三大主粮代表，基因组约 17 Gb，非严格模式种",
+      "data_status": "高"
+    },
+    {
+      "id": 3,
+      "key": "sorghum",
+      "cn_name": "高粱",
+      "family": "禾本科 Poaceae",
+      "scientific_name": "Sorghum bicolor (L.) Moench",
+      "model_role": "C4 光合作用模式作物，耐旱耐瘠基因资源库",
+      "data_status": "高"
+    },
+    {
+      "id": 4,
+      "key": "soybean",
+      "cn_name": "大豆",
+      "family": "豆科 Fabaceae",
+      "scientific_name": "Glycine max (L.) Merr.",
+      "model_role": "共生固氮与油脂合成模式作物",
+      "data_status": "高"
+    },
+    {
+      "id": 5,
+      "key": "peanut",
+      "cn_name": "花生",
+      "family": "豆科 Fabaceae",
+      "scientific_name": "Arachis hypogaea L.",
+      "model_role": "地下结果（果针入土）发育模式作物",
+      "data_status": "中高"
+    },
+    {
+      "id": 6,
+      "key": "pea",
+      "cn_name": "豌豆",
+      "family": "豆科 Fabaceae",
+      "scientific_name": "Pisum sativum L.",
+      "model_role": "孟德尔分离与自由组合定律的经典模式材料",
+      "data_status": "高"
+    },
+    {
+      "id": 7,
+      "key": "tomato",
+      "cn_name": "番茄",
+      "family": "茄科 Solanaceae",
+      "scientific_name": "Solanum lycopersicum L.",
+      "model_role": "果实发育与成熟调控模式作物",
+      "data_status": "高"
+    },
+    {
+      "id": 8,
+      "key": "potato",
+      "cn_name": "马铃薯",
+      "family": "茄科 Solanaceae",
+      "scientific_name": "Solanum tuberosum L.",
+      "model_role": "块茎发育模式作物",
+      "data_status": "高"
+    },
+    {
+      "id": 9,
+      "key": "pepper",
+      "cn_name": "辣椒",
+      "family": "茄科 Solanaceae",
+      "scientific_name": "Capsicum annuum L.",
+      "model_role": "辣味素（辣椒素）生物合成与果实变异研究材料",
+      "data_status": "高"
+    },
+    {
+      "id": 10,
+      "key": "rapeseed",
+      "cn_name": "油菜",
+      "family": "十字花科 Brassicaceae",
+      "scientific_name": "Brassica napus L.",
+      "model_role": "模式植物拟南芥的近缘作物代表",
+      "data_status": "中高"
+    },
+    {
+      "id": 11,
+      "key": "cabbage",
+      "cn_name": "甘蓝",
+      "family": "十字花科 Brassicaceae",
+      "scientific_name": "Brassica oleracea L.",
+      "model_role": "芸薹属形态多样性与多倍化研究模式",
+      "data_status": "高"
+    },
+    {
+      "id": 12,
+      "key": "cotton",
+      "cn_name": "棉花",
+      "family": "锦葵科 Malvaceae",
+      "scientific_name": "Gossypium hirsutum L.",
+      "model_role": "棉纤维（单细胞表皮毛）发育模式作物",
+      "data_status": "中高"
+    },
+    {
+      "id": 13,
+      "key": "sunflower",
+      "cn_name": "向日葵",
+      "family": "菊科 Asteraceae",
+      "scientific_name": "Helianthus annuus L.",
+      "model_role": "菊科代表，头状花序与向光性研究材料",
+      "data_status": "中高"
+    },
+    {
+      "id": 14,
+      "key": "cucumber",
+      "cn_name": "黄瓜",
+      "family": "葫芦科 Cucurbitaceae",
+      "scientific_name": "Cucumis sativus L.",
+      "model_role": "葫芦科代表，性别决定与苦味素合成研究材料",
+      "data_status": "高"
+    }
+  ],
+  "confusable_groups": [
+    {
+      "group": "禾本科幼苗期",
+      "keys": ["rice", "wheat", "corn", "sorghum"],
+      "reason": "三叶期前叶形、叶序高度相似，预期主要错分来源"
+    },
+    {
+      "group": "豆科复叶",
+      "keys": ["soybean", "peanut", "pea"],
+      "reason": "三出/羽状复叶形态相近，单叶近景易混"
+    },
+    {
+      "group": "茄科叶片",
+      "keys": ["tomato", "potato", "pepper"],
+      "reason": "均为羽状复叶、叶缘齿状，营养期单叶易混"
+    },
+    {
+      "group": "十字花科",
+      "keys": ["rapeseed", "cabbage"],
+      "reason": "同属芸薹属，叶形与叶色相近，苗期尤难区分"
+    }
+  ],
+  "fallback_plan": {
+    "说明": "若某类在 iNatAg 中可用样本 < 150 张，按下列顺序调整，且只在 H1（12.04 22:00）前执行",
+    "peanut": "替换为 mungbean（绿豆，豆科）",
+    "rapeseed": "替换为 chinese_cabbage（大白菜，十字花科）",
+    "cotton": "替换为 okra（秋葵，锦葵科）",
+    "sunflower": "替换为 lettuce（莴苣，菊科）"
+  }
+}
