@@ -1,0 +1,51 @@
+数据源连通性探针报告
+时间：2026-12-05 17:17:05
+项目根目录：C:\Users\zhengxn\Documents\deepseek-harness\default-workspace\crop_ai_project
+
+############################################################
+# 数据源连通性探针  2026-12-05 17:15:12
+# project root: C:\Users\zhengxn\Documents\deepseek-harness\default-workspace\crop_ai_project
+############################################################
+=== [1/2] HuggingFace API ===
+  ERROR: ConnectTimeout: HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /api/datasets/Project-AgML/iNatAg-mini (Caused by ConnectTimeoutError(<HTTPSConnection(host='huggingface.co', port=443) at 0x273bc2e7230>, 'Connection to huggingface.co timed out. (connect timeout=20)'))
+HuggingFace：连接失败（ConnectTimeout）
+=== [2/2] iNaturalist API ===
+  taxa lookup: HTTP 200  (1792 ms)
+  taxon_id   = 61381
+  matched    = Oryza sativa (Asian Rice)
+iNaturalist：可用。Oryza sativa → taxon_id=61381 (Asian Rice)
+=== [3/3] 试拉 20 张图 -> C:\Users\zhengxn\Documents\deepseek-harness\default-workspace\crop_ai_project\data\_probe\rice
+  observations: HTTP 200  (1969 ms)
+  observations returned = 20
+  [ 1] ok     507970 bytes  id=69421399
+  [ 2] ok     432546 bytes  id=237933038
+  [ 3] ok      78696 bytes  id=185131522
+  [ 4] ok     400128 bytes  id=33920788
+  [ 5] ok     487534 bytes  id=133447254
+  [ 6] ok     174441 bytes  id=309296008
+  [ 7] ok     875294 bytes  id=342402434
+  [ 8] ok     510603 bytes  id=338832066
+  [ 9] ok     206450 bytes  id=109140969
+  [10] ok      75974 bytes  id=33896734
+  [11] ok     244723 bytes  id=36443917
+  [12] ok     590547 bytes  id=223896899
+  [13] ok     605984 bytes  id=262643895
+  [14] ok     318188 bytes  id=236406440
+  [15] ok     353078 bytes  id=300194791
+  [16] ok     159895 bytes  id=305441128
+  [17] ok     511711 bytes  id=243781838
+  [18] ok     358168 bytes  id=260865185
+  [19] ok     653521 bytes  id=268350427
+  [20] ok     425951 bytes  id=215894019
+  downloaded = 20, failed = 0
+试拉结果：成功 20 张，失败 0 张，目录 C:\Users\zhengxn\Documents\deepseek-harness\default-workspace\crop_ai_project\data\_probe\rice
+=== [4/4] 校验图片可打开 ===
+  valid images = 20 / 20
+图片校验：20/20 张可正常打开
+############################################################
+# 结论
+############################################################
+  ROUTE = B (iNaturalist API)     -- HF 不通，走这条
+结论：HF 不通但 iNaturalist 通 → 走 B。数据同源，PPT 写「经 iNaturalist 官方 API 按物种采集」
+
+  NEXT: 把上面 ROUTE 那行发给 AI
