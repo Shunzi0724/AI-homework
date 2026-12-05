@@ -1,0 +1,40 @@
+# 数据与权重不入库
+data/
+model/*.pth
+model/*.pt
+assets/samples/*.jpg
+assets/samples/*.jpeg
+assets/samples/*.png
+assets/samples/*.JPG
+assets/samples/*.PNG
+!assets/samples/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+*.egg-info/
+
+# 模型与训练中间产物
+runs/
+checkpoints/
+*.log
+
+# 报告大文件（小图保留，PDF 不入库）
+reports/*.pdf
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# 本地环境变量（严禁提交密码/令牌）
+.env
+*.key
