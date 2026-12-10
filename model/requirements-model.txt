@@ -1,0 +1,10 @@
+# Member B model module dependencies (CPU environment verified)
+torch==2.15.0
+torchvision==0.29.2
+numpy>=2.0
+scikit-learn>=1.5
+matplotlib>=3.9
+seaborn>=0.13
+pandas>=2.2
+Pillow>=10.0
+tqdm>=4.66
