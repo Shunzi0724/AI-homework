@@ -49,6 +49,21 @@ MODELS = [
     ("mobilenet_v2", "MobileNetV2", "ImageNet 迁移学习"),
 ]
 
+_LABEL_MAP = json.loads((ROOT / "knowledge" / "label_map.json").read_text(encoding="utf-8"))
+FAMILY = {c["key"]: c["family"] for c in _LABEL_MAP["classes"]}
+
+
+def error_reason(true: str, pred: str):
+    """Short, data-driven explanation for a misclassified pair."""
+    ft = FAMILY.get(true, "").split(" ")[0]
+    fp = FAMILY.get(pred, "").split(" ")[0]
+    if ft and ft == fp:
+        return ("同科近缘", f"{ft}，叶形/叶色/苗期形态相似")
+    flowering = {"tomato", "potato", "pepper", "sunflower", "rapeseed"}
+    if true in flowering and pred in flowering:
+        return ("花果颜色相近", "黄色花果或背景颜色压过叶片特征")
+    return ("田间远景/背景干扰", "目标占比小，光照或杂草背景影响")
+
 
 def style_run(run, size=14, bold=False, color=DARK, font=FONT, italic=False):
     run.font.size = Pt(size)
@@ -309,12 +324,12 @@ def slide_design(prs, results, page):
             arrow.line.fill.background()
         x += 2.59
 
-    add_text(slide, 0.45, 2.68, 12.4, 0.4, "三组对比实验：控制变量，逐层验证工程技巧的增益", size=15,
+    add_text(slide, 0.45, 2.68, 12.4, 0.4, "三组对比实验：从零训练 vs 迁移学习", size=15,
              bold=True, color=PRIMARY)
 
     cards = [
         ("01", "Baseline CNN", "3 层卷积 32→64→128\n无 BN、无增强\n建立性能基线", RGBColor(0x90, 0xCA, 0xF9)),
-        ("02", "Improved CNN", "相同容量 + BatchNorm\n+ 数据增强 + 余弦退火\n验证训练策略增益", RGBColor(0xFD, 0xAE, 0x6B)),
+        ("02", "Improved CNN", "相同容量 + BatchNorm\n+ 数据增强 + 余弦退火\n检验小模型调参上限", RGBColor(0xFD, 0xAE, 0x6B)),
         ("03", "MobileNetV2", "ImageNet 预训练\n深度可分离卷积\n追求精度与速度平衡", RGBColor(0xA1, 0xD9, 0x9A)),
     ]
     x = 0.45
@@ -397,11 +412,13 @@ def slide_improved(prs, results, page):
     ]
     add_table(slide, data, 0.45, 1.15, 8.25, 3.35,
               col_widths=[2.1, 2.8, 3.35], font_size=11, header_size=11.5)
-    add_text(slide, 0.5, 4.65, 8.1, 1.2,
+    add_text(slide, 0.5, 4.6, 8.1, 1.35,
              "核心思想：保持网络容量基本不变（仅多 224 个 BN 参数），只改变训练策略，"
-             "从而把“结构增益”和“训练技巧增益”分离开。若准确率提升，则说明提升来自归一化、"
-             "数据增强与优化策略，而非更多参数。",
-             size=11, color=GRAY, line_spacing=1.3)
+             "从而把“结构增益”和“训练技巧增益”分离开。实测验证集"
+             f" {results['improved']['summary']['best_val_acc']*100:.1f}% vs "
+             f"{results['baseline']['summary']['best_val_acc']*100:.1f}%，但测试集与基线基本持平，"
+             "说明 9.5 万参数的小模型容量不足，训练技巧无法弥补特征表示差距。",
+             size=10.5, color=GRAY, line_spacing=1.28)
 
     add_text(slide, 9.05, 1.18, 3.8, 0.4, "数据增强策略", size=14, bold=True, color=PRIMARY)
     augs = [
@@ -429,7 +446,10 @@ def slide_improved(prs, results, page):
         "并启用五类数据增强：随机裁剪、水平翻转、±15度旋转、色彩抖动和随机擦除，"
         "用来模拟拍摄距离、角度、光照和遮挡的变化。"
         "优化器换成AdamW，配合余弦退火学习率和0.1的标签平滑。"
-        "参数只增加448个，因此如果指标提升，可以归因于训练策略而不是模型容量。"
+        "参数只增加224个。实测验证集"
+        f"{results['improved']['summary']['best_val_acc']*100:.1f}%略高于基线"
+        f"{results['baseline']['summary']['best_val_acc']*100:.1f}%，但测试集与基线基本持平，"
+        "说明容量不足是主要瓶颈，训练技巧无法弥补特征表示差距。"
     ))
 
 
@@ -437,27 +457,28 @@ def slide_mobilenet(prs, results, page):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_title_bar(slide, "模型三：MobileNetV2 迁移学习（上线模型候选）", "PART 03 · 模型结构")
 
-    # block flow
+    # block flow (kept left of the right-hand settings panel)
     blocks = [
         ("输入", "224×224×3\nRGB + 归一化"),
         ("预训练主干", "MobileNetV2\n53 层 · ImageNet"),
         ("池化", "Global Average\nPooling"),
         ("分类头", "FC 1280→15\n随机初始化"),
     ]
-    x = 0.55
+    x = 0.45
+    block_w = 1.72
     for i, (head, body) in enumerate(blocks):
-        add_rect(slide, x, 1.35, 2.75, 1.25, LIGHT, line=ACCENT_2, radius=0.1)
-        add_text(slide, x, 1.43, 2.75, 0.35, head, size=12.5, bold=True, color=PRIMARY,
+        add_rect(slide, x, 1.35, block_w, 1.25, LIGHT, line=ACCENT_2, radius=0.1)
+        add_text(slide, x, 1.42, block_w, 0.32, head, size=11.5, bold=True, color=PRIMARY,
                  align=PP_ALIGN.CENTER)
-        add_text(slide, x, 1.82, 2.75, 0.66, body, size=9.5, color=GRAY,
-                 align=PP_ALIGN.CENTER, line_spacing=1.1)
+        add_text(slide, x, 1.78, block_w, 0.72, body, size=8.4, color=GRAY,
+                 align=PP_ALIGN.CENTER, line_spacing=1.05)
         if i < 3:
-            arrow = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + 2.8), Inches(1.77),
-                                           Inches(0.3), Inches(0.34))
+            arrow = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + block_w + 0.03),
+                                           Inches(1.79), Inches(0.13), Inches(0.30))
             arrow.fill.solid()
             arrow.fill.fore_color.rgb = ACCENT
             arrow.line.fill.background()
-        x += 3.18
+        x += block_w + 0.19
 
     add_text(slide, 0.5, 2.95, 7.7, 0.4, "为什么选择 MobileNetV2？", size=14, bold=True, color=PRIMARY)
     add_paragraphs(slide, 0.5, 3.4, 7.65, 2.6, [
@@ -515,7 +536,9 @@ def slide_training(prs, results, page):
         ["优化器", "Adam", "AdamW", "AdamW"],
         ["初始学习率", "1e-3", "1e-3", "3e-4"],
         ["学习率调度", "固定", "余弦退火至 1%", "余弦退火至 1%"],
-        ["训练轮数", "15", "20", "12"],
+        ["训练轮数（实际/计划）", f"{results['baseline']['summary']['total_epochs_run']}/15",
+         f"{results['improved']['summary']['total_epochs_run']}/20（早停）",
+         f"{results['mobilenet_v2']['summary']['total_epochs_run']}/12"],
         ["数据增强", "关闭", "开启", "开启"],
         ["标签平滑", "0", "0.1", "0.1"],
         ["随机种子", "42", "42", "42"],
@@ -530,7 +553,7 @@ def slide_training(prs, results, page):
         ("②", "反向传播更新参数"),
         ("③", "每轮在验证集计算 Acc / Loss"),
         ("④", "验证准确率最高时保存 best.pt"),
-        ("⑤", "连续 6 轮无提升则早停"),
+        ("⑤", "连续 5–6 轮无提升则早停"),
     ]
     y = 1.62
     for num, text in steps:
@@ -556,8 +579,9 @@ def slide_training(prs, results, page):
         "【PPT 第3部分-5，约20秒】\n"
         "训练流程完全统一：三个模型都是224输入、batch 32、固定种子42。"
         "Baseline用Adam、学习率1e-3、训练15轮；另外两组用AdamW和余弦退火，"
-        "Improved训练20轮，MobileNet训练12轮。每轮都在验证集计算指标，只保存验证准确率最高的权重，"
-        "并设置6轮早停。测试集全程封存，只在最后评估时使用一次，避免数据泄漏。"
+        f"Improved计划训练20轮、实际在第{results['improved']['summary']['total_epochs_run']}轮早停，MobileNet训练12轮。"
+        "每轮都在验证集计算指标，只保存验证准确率最高的权重，并设置5–6轮早停。"
+        "测试集全程封存，只在最后评估时使用一次，避免数据泄漏。"
     ))
 
 
@@ -590,21 +614,20 @@ def slide_results(prs, results, page):
                 f"最佳测试准确率（{best['display']}）")
     metric_card(slide, 9.25, 4.32, 3.55, 1.0, f"{best['metrics']['f1_macro']:.3f}",
                 "最佳宏 F1-score")
-    best_lat = min(results.values(), key=lambda r: r["metrics"]["latency"]["end_to_end_time_ms_median"])
     metric_card(slide, 9.25, 5.44, 3.55, 1.0,
-                f"{best_lat['metrics']['latency']['end_to_end_time_ms_median']:.0f} ms",
-                f"最低单图耗时（{best_lat['display']}）", color=ORANGE)
+                f"{results['mobilenet_v2']['metrics']['latency']['end_to_end_time_ms_median']:.0f} ms",
+                "上线模型 CPU 单图耗时（<1 s 验收）", color=ORANGE)
 
     add_footer(slide, page)
     acc = {k: results[k]["metrics"]["accuracy"] for k in results}
     add_notes(slide, (
         "【PPT 第4部分-1，约25秒】\n"
         f"下面看测试集结果。Baseline准确率{acc['baseline']*100:.1f}%，"
-        f"Improved提升到{acc['improved']*100:.1f}%，"
-        f"MobileNetV2达到{acc['mobilenet_v2']*100:.1f}%，是三者中最好的。"
-        f"宏F1方面，MobileNetV2为{best['metrics']['f1_macro']:.3f}，"
-        f"说明15个类别整体表现均衡，而不是被多数类拉高。"
-        "同时它的单图耗时最低，因此综合精度、泛化和部署成本，选它作为最终上线模型。"
+        f"Improved为{acc['improved']*100:.1f}%，与Baseline基本持平，"
+        f"450张测试图只差约7张，属于抽样波动。MobileNetV2达到{acc['mobilenet_v2']*100:.1f}%，"
+        f"是三者中最好的；宏F1为{best['metrics']['f1_macro']:.3f}，与准确率接近，说明没有被多数类拉高。"
+        f"MobileNetV2单图耗时约{results['mobilenet_v2']['metrics']['latency']['end_to_end_time_ms_median']:.0f}毫秒，"
+        "远低于1秒，综合精度与部署成本，选它作为最终上线模型。"
     ))
 
 
@@ -617,28 +640,26 @@ def slide_curves(prs, results, page):
     s = {k: results[k]["summary"] for k in results}
     add_text(slide, 9.35, 1.15, 3.55, 0.35, "关键观察", size=14, bold=True, color=PRIMARY)
     add_paragraphs(slide, 9.35, 1.6, 3.5, 4.5, [
-        ("Baseline：", f"验证准确率 {s['baseline']['best_val_acc']*100:.1f}%，"
-                       "训练/验证曲线均偏低，属于欠拟合。"),
-        ("Improved：", f"验证准确率 {s['improved']['best_val_acc']*100:.1f}%，"
-                       "BN 与增强让曲线更平稳。"),
-        ("MobileNetV2：", f"第 {s['mobilenet_v2']['best_epoch']} 轮达到最佳验证准确率"
-                           f" {s['mobilenet_v2']['best_val_acc']*100:.1f}%，收敛最快。"),
-        ("泛化差距：", "迁移学习的训练/验证差距最小，说明预训练特征有效抑制了小样本过拟合。"),
-    ], size=10.2, space_after=8)
+        ("Baseline：", f"验证 {s['baseline']['best_val_acc']*100:.1f}%，训练/验证均偏低，欠拟合。"),
+        ("Improved：", f"验证 {s['improved']['best_val_acc']*100:.1f}%，但测试集无实质提升。"),
+        ("MobileNetV2：", f"第 {s['mobilenet_v2']['best_epoch']} 轮达最佳验证 "
+                           f"{s['mobilenet_v2']['best_val_acc']*100:.1f}%，收敛最快。"),
+        ("过拟合提示：", "训练准确率约 98%、验证约 78%，数据量有限，仍有明显差距。"),
+    ], size=9.7, space_after=8)
 
     add_rect(slide, 9.35, 6.15, 3.5, 0.62, LIGHT_2, radius=0.1)
     add_text(slide, 9.5, 6.2, 3.2, 0.52,
-             "早停策略：连续 6 轮无提升即停止", size=9.5, color=PRIMARY,
+             "早停策略：连续 5–6 轮无提升即停止", size=9.5, color=PRIMARY,
              anchor=MSO_ANCHOR.MIDDLE)
     add_footer(slide, page)
     add_notes(slide, (
         "【PPT 第4部分-2，约20秒】\n"
         f"这张图对比三组学习曲线。Baseline收敛最慢，验证准确率只有"
         f"{s['baseline']['best_val_acc']*100:.1f}%，训练和验证都偏低，是欠拟合。"
-        f"Improved在BN和增强后提升到{s['improved']['best_val_acc']*100:.1f}%，曲线更平稳。"
+        f"Improved在BN和增强后验证集达到{s['improved']['best_val_acc']*100:.1f}%，但测试集与基线持平。"
         f"MobileNetV2在第{s['mobilenet_v2']['best_epoch']}轮就达到"
-        f"{s['mobilenet_v2']['best_val_acc']*100:.1f}%的验证准确率，收敛最快，"
-        "训练与验证的差距也最小，说明预训练特征有效抑制了过拟合。"
+        f"{s['mobilenet_v2']['best_val_acc']*100:.1f}%的验证准确率，收敛最快；"
+        "训练准确率接近98%、验证约78%，说明数据量有限仍有明显过拟合。"
     ))
 
 
@@ -662,7 +683,7 @@ def slide_confusion(prs, results, page):
         y += 0.9
 
     low, high = f1_extremes(metrics, 2)
-    add_text(slide, 8.65, 4.42, 4.2, 0.35, "类别不均衡表现", size=12, bold=True, color=PRIMARY)
+    add_text(slide, 8.65, 4.42, 4.2, 0.35, "各类别表现差异", size=12, bold=True, color=PRIMARY)
     add_text(slide, 8.7, 4.82, 4.1, 1.35,
              f"最高 F1：{high[0][0]}（{high[0][1]['f1']:.3f}）\n"
              f"最低 F1：{low[0][0]}（{low[0][1]['f1']:.3f}）\n"
@@ -727,34 +748,38 @@ def slide_errors(prs, results, page):
 
     add_text(slide, 8.75, 1.1, 4.1, 0.35, "典型错分（高置信度）", size=13, bold=True, color=PRIMARY)
     y = 1.52
-    reasons = [
-        ("苗期形态相近", "禾本科作物叶片细长，纹理相似"),
-        ("拍摄距离远", "田间全景中目标占比小，主体不突出"),
-        ("光照/背景干扰", "逆光、阴影或杂草背景改变颜色分布"),
-    ]
-    for i, rec in enumerate(metrics.get("error_examples", [])[:3]):
+    chosen, seen = [], set()
+    for rec in metrics.get("error_examples", []):
+        pair = frozenset((rec["true"], rec["pred"]))
+        if pair in seen:
+            continue
+        seen.add(pair)
+        chosen.append(rec)
+        if len(chosen) == 3:
+            break
+    for rec in chosen:
         add_rect(slide, 8.75, y, 4.1, 1.42, LIGHT, radius=0.08)
         add_text(slide, 8.9, y + 0.06, 3.85, 0.3,
                  f"{rec['true']} → {rec['pred']}", size=10.5, bold=True, color=ORANGE)
         add_text(slide, 8.9, y + 0.4, 3.85, 0.3,
                  f"置信度 {rec['confidence']:.2f}", size=8.5, color=GRAY)
-        if i < len(reasons):
-            add_text(slide, 8.9, y + 0.72, 3.85, 0.6,
-                     f"可能原因：{reasons[i][0]}——{reasons[i][1]}",
-                     size=8.4, color=GRAY, line_spacing=1.1)
+        r_head, r_body = error_reason(rec["true"], rec["pred"])
+        add_text(slide, 8.9, y + 0.72, 3.85, 0.6,
+                 f"可能原因：{r_head}——{r_body}",
+                 size=8.4, color=GRAY, line_spacing=1.1)
         y += 1.55
 
     add_rect(slide, 8.75, 6.25, 4.1, 0.55, LIGHT_2, radius=0.1)
     add_text(slide, 8.9, 6.29, 3.85, 0.47,
-             "改进：增加幼苗期样本 + 目标检测裁剪", size=9.2, color=PRIMARY,
+             "改进：幼苗期样本 + 目标裁剪 + 同科专项增强", size=9.2, color=PRIMARY,
              anchor=MSO_ANCHOR.MIDDLE)
     add_footer(slide, page)
     add_notes(slide, (
         "【PPT 第4部分-5，约20秒】\n"
-        "最后看典型错分。左边是模型最自信但判错的六张图。我把原因归为三类："
-        "一是苗期形态相近，比如禾本科作物叶片都很细长；二是田间远景拍摄，目标占比太小；"
-        "三是逆光、阴影或杂草背景改变了颜色分布。"
-        "对应的改进方向是补充幼苗期样本、在推理前加目标检测裁剪，以及增加复杂光照增强。"
+        "最后看典型错分。左边是模型最自信但判错的六张图。原因可以归为四类："
+        "一是同科近缘，甘蓝与油菜互相误判合计11次；二是禾本科的水稻、小麦、高粱、玉米叶形相近；"
+        "三是番茄的黄色花果容易被判成向日葵或马铃薯；四是田间远景、逆光与杂草背景。"
+        "对应的改进方向是补充幼苗期样本、先做目标检测裁剪、增加复杂光照增强，并对同科易混类别做专项优化。"
     ))
 
 
@@ -764,6 +789,11 @@ def slide_api(prs, results, page):
 
     add_text(slide, 0.45, 1.12, 6.3, 0.38, "统一函数签名（H1 契约）", size=13, bold=True, color=PRIMARY)
     add_rect(slide, 0.45, 1.55, 6.25, 3.55, RGBColor(0x1E, 0x1E, 0x1E), radius=0.04)
+
+    best_key = max(results, key=lambda k: results[k]["metrics"]["accuracy"])
+    metrics = results[best_key]["metrics"]
+    latency = metrics["latency"]["end_to_end_time_ms_median"]
+
     code = (
         "from model.predict import predict\n\n"
         "result = predict('sample.jpg')\n\n"
@@ -778,15 +808,11 @@ def slide_api(prs, results, page):
         "    {'key': 'wheat', 'cn_name': '小麦', 'prob': 0.038},\n"
         "    {'key': 'rice', 'cn_name': '水稻', 'prob': 0.012}\n"
         "  ],\n"
-        "  'inference_time_ms': 48.5\n"
+        f"  'inference_time_ms': {latency:.1f}\n"
         "}"
     )
     add_text(slide, 0.62, 1.65, 5.95, 3.35, code, size=9.5, color=RGBColor(0xD4, 0xD4, 0xD4),
              font=MONO, line_spacing=1.08)
-
-    best_key = max(results, key=lambda k: results[k]["metrics"]["accuracy"])
-    metrics = results[best_key]["metrics"]
-    latency = metrics["latency"]["end_to_end_time_ms_median"]
 
     add_text(slide, 6.95, 1.12, 5.9, 0.38, "交付状态与验收", size=13, bold=True, color=PRIMARY)
     checks = [

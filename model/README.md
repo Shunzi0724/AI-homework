@@ -19,9 +19,12 @@
 | `predict.py` | **H3 交接接口**：`predict(image_path) -> dict`，供成员 C 前端直接调用 |
 | `best_model.pth` | 最终上线模型权重（训练完成后生成；含类别顺序与预处理配置；按仓库约定不入 Git） |
 
+> 仓库 `.gitignore` 已排除 `model/*.pth`、`model/*.pt`、`data/`、`checkpoints/` 和图片类演示资源；
+> 权重与数据集由成员间通过网盘/微信传递，代码与文档走 Git。
+
 ## 2. 环境与运行
 
-在 `crop_ai_project/` 目录下执行（Windows / Anaconda 环境已验证）：
+在项目根目录执行（本地为 `crop_ai_project/`，Git 仓库中为 `AI-homework/`；Windows / Anaconda 环境已验证）：
 
 ```bash
 # 三个对比实验（CPU 约 50–60 s/epoch）

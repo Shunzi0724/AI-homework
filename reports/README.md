@@ -6,7 +6,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `../model/best_model.pth` | 最终上线模型权重（按验证集准确率选择） |
+| `../model/best_model.pth` | 最终上线模型权重（按验证集准确率选择）；按仓库约定不入 Git，由 B 单独发送/网盘交付 |
 | `../model/predict.py` | 推理接口：`predict(image_path) -> dict`，字段与 H1 契约一致 |
 | `../model/README.md` | 运行命令、依赖、接口说明与实现要点 |
 | `model_selection.json` | 最终模型选择依据（仅使用验证集） |
@@ -42,8 +42,9 @@
 | `checkpoints/<model>/best.pt` | 验证集最佳权重 |
 | `checkpoints/<model>/history.csv` | 逐轮 loss / accuracy |
 | `checkpoints/<model>/training_curves.png` | 单模型学习曲线 |
-| `checkpoints/<model>/train_summary.json` | 最佳轮次、验证准确率、参数量、训练耗时 |
-| `logs/` | 训练/评估的完整控制台日志 |
+| `checkpoints/<model>/train_summary.json` | 最佳轮次、验证准确率、参数量、训练耗时（权重与中间产物按仓库约定不入 Git） |
+| `training_runs/<model>/` | 可入库的轻量训练记录：history.csv、train_summary.json、training_curves.png |
+| `logs/` | 训练/评估的完整控制台日志（*.log 不入 Git） |
 
 ## 生成脚本
 

@@ -237,7 +237,8 @@ def plot_error_examples(samples, labels, preds, probs, classes, out_path: Path,
         )
         records.append(
             {
-                "path": str(path),
+                # Keep only the file name so metrics are portable across machines.
+                "path": Path(path).name,
                 "true": classes[true_idx],
                 "pred": classes[pred_idx],
                 "confidence": conf,

@@ -1,0 +1,22 @@
+{
+  "selected_model": "mobilenet_v2",
+  "selection_criterion": "highest validation accuracy (test set untouched)",
+  "candidates": {
+    "baseline": {
+      "best_val_acc": 0.24666666666666667,
+      "best_epoch": 15,
+      "params": 95183
+    },
+    "improved": {
+      "best_val_acc": 0.2688888888888889,
+      "best_epoch": 11,
+      "params": 95407
+    },
+    "mobilenet_v2": {
+      "best_val_acc": 0.7755555555555556,
+      "best_epoch": 11,
+      "params": 2243087
+    }
+  },
+  "checkpoint": "model/best_model.pth"
+}

@@ -1,0 +1,25 @@
+Model: mobilenet_v2 | split: test | images: 450
+Accuracy: 0.7778 | Top-3 accuracy: 0.9311 | macro P/R/F1: 0.7892/0.7778/0.7750
+Macro AUC: 0.9740 | Micro AUC: 0.9729
+
+              precision    recall  f1-score   support
+
+        rice     0.7353    0.8333    0.7812        30
+        corn     0.7027    0.8667    0.7761        30
+       wheat     0.8889    0.8000    0.8421        30
+     sorghum     0.9583    0.7667    0.8519        30
+     soybean     0.6765    0.7667    0.7188        30
+      peanut     0.8000    0.8000    0.8000        30
+         pea     0.8966    0.8667    0.8814        30
+      tomato     0.8750    0.4667    0.6087        30
+      potato     0.7436    0.9667    0.8406        30
+      pepper     0.8667    0.8667    0.8667        30
+    rapeseed     0.5588    0.6333    0.5938        30
+     cabbage     0.7391    0.5667    0.6415        30
+      cotton     0.8519    0.7667    0.8070        30
+   sunflower     0.7778    0.9333    0.8485        30
+    cucumber     0.7667    0.7667    0.7667        30
+
+    accuracy                         0.7778       450
+   macro avg     0.7892    0.7778    0.7750       450
+weighted avg     0.7892    0.7778    0.7750       450

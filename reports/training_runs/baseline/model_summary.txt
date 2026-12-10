@@ -1,0 +1,19 @@
+Layer (type)                              Output Shape               Param #
+----------------------------------------------------------------------------
+features.0.0                                                             896
+features.0.1                                                               0
+features.0.2                                                               0
+features.1.0                                                          18,496
+features.1.1                                                               0
+features.1.2                                                               0
+features.2.0                                                          73,856
+features.2.1                                                               0
+features.2.2                                                               0
+classifier.0                                                               0
+classifier.1                                                               0
+classifier.2                                                               0
+classifier.3                                                           1,935
+----------------------------------------------------------------------------
+Total parameters: 95,183
+Model size (float32): 0.36 MB
+Output shape: (1, 15)

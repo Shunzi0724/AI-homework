@@ -1,0 +1,30 @@
+{
+  "model": "baseline",
+  "description": "baseline CNN (no BN)",
+  "best_epoch": 15,
+  "best_val_acc": 0.24666666666666667,
+  "best_val_loss": 2.442267533408271,
+  "total_epochs_run": 15,
+  "train_time_s": 776.3880424499512,
+  "total_params": 95183,
+  "trainable_params": 95183,
+  "args": {
+    "model": "baseline",
+    "data_dir": "data",
+    "out_dir": "reports/checkpoints/baseline",
+    "epochs": 15,
+    "batch_size": 32,
+    "img_size": 224,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "optimizer": "adam",
+    "dropout": 0.3,
+    "label_smoothing": 0.0,
+    "no_augment": true,
+    "no_pretrained": false,
+    "num_workers": 0,
+    "patience": 6,
+    "seed": 42
+  },
+  "wall_time_s": 31660.891621351242
+}

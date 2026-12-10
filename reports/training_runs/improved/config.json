@@ -1,0 +1,18 @@
+{
+  "model": "improved",
+  "data_dir": "data",
+  "out_dir": "reports/checkpoints/improved",
+  "epochs": 20,
+  "batch_size": 32,
+  "img_size": 224,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "optimizer": "adamw",
+  "dropout": 0.3,
+  "label_smoothing": 0.1,
+  "no_augment": false,
+  "no_pretrained": false,
+  "num_workers": 0,
+  "patience": 6,
+  "seed": 42
+}
