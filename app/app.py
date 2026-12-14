@@ -127,7 +127,7 @@ def run_predict(
         img.convert("RGB").save(tmp_path, format="JPEG", quality=92)
     try:
         if not use_mock and real_predict_mod is not None and ckpt_path and ckpt_path.is_file():
-            res = real_predict_mod.predict(str(tmp_path), checkpoint_path=str(ckpt_path))
+            res = real_predict_mod.predict(str(tmp_path))
             backend = "MobileNetV2 真实模型 (best_model.pth)"
         else:
             res = mock_predict.predict(str(tmp_path), threshold=threshold)
